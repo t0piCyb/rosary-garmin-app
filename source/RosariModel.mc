@@ -1,7 +1,6 @@
 using Toybox.Time as Time;
 using Toybox.Time.Gregorian as Gregorian;
 
-// Etats de la machine a etats du chapelet
 enum {
     STATE_SIGN_OF_CROSS,
     STATE_CREDO,
@@ -16,16 +15,14 @@ enum {
     STATE_COMPLETE
 }
 
-// Types de vibration
 enum {
     VIBE_NONE,
-    VIBE_SHORT,       // Ave Maria
-    VIBE_MEDIUM,      // Notre Pere
-    VIBE_DECADE_END,  // Fin de dizaine
-    VIBE_COMPLETE     // Chapelet termine
+    VIBE_SHORT,
+    VIBE_MEDIUM,
+    VIBE_DECADE_END,
+    VIBE_COMPLETE
 }
 
-// Types de mysteres
 enum {
     MYSTERY_JOYFUL,
     MYSTERY_SORROWFUL,
@@ -35,71 +32,63 @@ enum {
 
 class RosariModel {
 
-    var currentState as Number = STATE_SIGN_OF_CROSS;
-    var hailMaryCount as Number = 0;
-    var decadeNumber as Number = 0;  // 0-4 (5 dizaines)
-    var mysteryType as Number = MYSTERY_JOYFUL;
+    var currentState = STATE_SIGN_OF_CROSS;
+    var hailMaryCount = 0;
+    var decadeNumber = 0;
+    var mysteryType = MYSTERY_JOYFUL;
 
-    // Noms des mysteres
-    hidden var _joyfulMysteries as Array<String> = [
+    hidden var _joyfulMysteries = [
         "Annonciation",
         "Visitation",
         "Nativite",
         "Presentation",
         "Recouvrement"
-    ] as Array<String>;
+    ];
 
-    hidden var _sorrowfulMysteries as Array<String> = [
+    hidden var _sorrowfulMysteries = [
         "Agonie",
         "Flagellation",
         "Couronnement",
         "Portement",
         "Crucifixion"
-    ] as Array<String>;
+    ];
 
-    hidden var _gloriousMysteries as Array<String> = [
+    hidden var _gloriousMysteries = [
         "Resurrection",
         "Ascension",
         "Pentecote",
         "Assomption",
         "Couronnement"
-    ] as Array<String>;
+    ];
 
-    hidden var _luminousMysteries as Array<String> = [
+    hidden var _luminousMysteries = [
         "Bapteme",
         "Noces de Cana",
         "Proclamation",
         "Transfiguration",
         "Eucharistie"
-    ] as Array<String>;
+    ];
 
     function initialize() {
         mysteryType = getTodayMysteryType();
     }
 
-    // Determine le type de mystere selon le jour
-    function getTodayMysteryType() as Number {
+    function getTodayMysteryType() {
         var today = Gregorian.info(Time.now(), Time.FORMAT_SHORT);
         var dow = today.day_of_week;
-        // 1=Sun, 2=Mon, 3=Tue, 4=Wed, 5=Thu, 6=Fri, 7=Sat
         switch (dow) {
-            case 2: // Lundi
-            case 7: // Samedi
-                return MYSTERY_JOYFUL;
-            case 3: // Mardi
-            case 6: // Vendredi
-                return MYSTERY_SORROWFUL;
-            case 4: // Mercredi
-            case 1: // Dimanche
-                return MYSTERY_GLORIOUS;
-            case 5: // Jeudi
-                return MYSTERY_LUMINOUS;
+            case 2: return MYSTERY_JOYFUL;
+            case 7: return MYSTERY_JOYFUL;
+            case 3: return MYSTERY_SORROWFUL;
+            case 6: return MYSTERY_SORROWFUL;
+            case 4: return MYSTERY_GLORIOUS;
+            case 1: return MYSTERY_GLORIOUS;
+            case 5: return MYSTERY_LUMINOUS;
         }
         return MYSTERY_JOYFUL;
     }
 
-    // Avancer a la priere suivante, retourne le type de vibration
-    function advance() as Number {
+    function advance() {
         switch (currentState) {
             case STATE_SIGN_OF_CROSS:
                 currentState = STATE_CREDO;
@@ -168,21 +157,16 @@ class RosariModel {
         return VIBE_NONE;
     }
 
-    // Retour en arriere
-    function goBack() as Void {
+    function goBack() {
         switch (currentState) {
             case STATE_SIGN_OF_CROSS:
-                // Deja au debut
                 break;
-
             case STATE_CREDO:
                 currentState = STATE_SIGN_OF_CROSS;
                 break;
-
             case STATE_INTRO_OUR_FATHER:
                 currentState = STATE_CREDO;
                 break;
-
             case STATE_INTRO_HAIL_MARY:
                 if (hailMaryCount > 1) {
                     hailMaryCount--;
@@ -191,12 +175,10 @@ class RosariModel {
                     hailMaryCount = 0;
                 }
                 break;
-
             case STATE_INTRO_GLORY_BE:
                 currentState = STATE_INTRO_HAIL_MARY;
                 hailMaryCount = 3;
                 break;
-
             case STATE_MYSTERY_ANNOUNCE:
                 if (decadeNumber == 0) {
                     currentState = STATE_INTRO_GLORY_BE;
@@ -205,11 +187,9 @@ class RosariModel {
                     currentState = STATE_DECADE_GLORY_BE;
                 }
                 break;
-
             case STATE_DECADE_OUR_FATHER:
                 currentState = STATE_MYSTERY_ANNOUNCE;
                 break;
-
             case STATE_DECADE_HAIL_MARY:
                 if (hailMaryCount > 1) {
                     hailMaryCount--;
@@ -218,32 +198,27 @@ class RosariModel {
                     hailMaryCount = 0;
                 }
                 break;
-
             case STATE_DECADE_GLORY_BE:
                 currentState = STATE_DECADE_HAIL_MARY;
                 hailMaryCount = 10;
                 break;
-
             case STATE_SALVE_REGINA:
                 decadeNumber = 4;
                 currentState = STATE_DECADE_GLORY_BE;
                 break;
-
             case STATE_COMPLETE:
                 currentState = STATE_SALVE_REGINA;
                 break;
         }
     }
 
-    // Reset complet
-    function reset() as Void {
+    function reset() {
         currentState = STATE_SIGN_OF_CROSS;
         hailMaryCount = 0;
         decadeNumber = 0;
     }
 
-    // Nom de la priere courante
-    function getCurrentPrayerName() as String {
+    function getCurrentPrayerName() {
         switch (currentState) {
             case STATE_SIGN_OF_CROSS:
                 return "Signe de Croix";
@@ -271,8 +246,7 @@ class RosariModel {
         return "";
     }
 
-    // Sous-titre (deuxieme ligne)
-    function getCurrentPrayerSubtitle() as String {
+    function getCurrentPrayerSubtitle() {
         switch (currentState) {
             case STATE_INTRO_HAIL_MARY:
                 return "Marie " + hailMaryCount + "/3";
@@ -290,17 +264,15 @@ class RosariModel {
         return "";
     }
 
-    // Nom du mystere courant
-    function getCurrentMysteryName() as String {
+    function getCurrentMysteryName() {
         var mysteries = getMysteries();
         if (decadeNumber >= 0 && decadeNumber < mysteries.size()) {
-            return mysteries[decadeNumber] as String;
+            return mysteries[decadeNumber];
         }
         return "";
     }
 
-    // Nom du type de mystere
-    function getMysteryTypeName() as String {
+    function getMysteryTypeName() {
         switch (mysteryType) {
             case MYSTERY_JOYFUL:
                 return "Myst. Joyeux";
@@ -314,8 +286,7 @@ class RosariModel {
         return "";
     }
 
-    // Liste des mysteres selon le type
-    function getMysteries() as Array<String> {
+    function getMysteries() {
         switch (mysteryType) {
             case MYSTERY_JOYFUL:
                 return _joyfulMysteries;
@@ -329,8 +300,7 @@ class RosariModel {
         return _joyfulMysteries;
     }
 
-    // Nombre de perles a afficher pour l'etat courant
-    function getCurrentBeadTotal() as Number {
+    function getCurrentBeadTotal() {
         switch (currentState) {
             case STATE_INTRO_HAIL_MARY:
                 return 3;
@@ -340,21 +310,17 @@ class RosariModel {
         return 0;
     }
 
-    // Nombre de perles completes
-    function getCurrentBeadCount() as Number {
+    function getCurrentBeadCount() {
         return hailMaryCount;
     }
 
-    // Est-on dans une dizaine ?
-    function isInDecade() as Boolean {
+    function isInDecade() {
         return (currentState >= STATE_MYSTERY_ANNOUNCE && currentState <= STATE_DECADE_GLORY_BE);
     }
 
-    // Progression totale (0.0 - 1.0)
-    function getProgress() as Float {
+    function getProgress() {
         var total = 0;
 
-        // Intro : 6 etapes (croix, credo, NP, 3 Ave, Gloria)
         switch (currentState) {
             case STATE_SIGN_OF_CROSS:
                 return 0.0;
@@ -374,8 +340,7 @@ class RosariModel {
             case STATE_DECADE_OUR_FATHER:
             case STATE_DECADE_HAIL_MARY:
             case STATE_DECADE_GLORY_BE:
-                total = 7; // intro done
-                // Chaque dizaine = 12 etapes (annonce + NP + 10 Ave + Gloria)
+                total = 7;
                 total = total + decadeNumber * 12;
                 if (currentState == STATE_DECADE_OUR_FATHER) {
                     total = total + 1;
@@ -391,7 +356,6 @@ class RosariModel {
             case STATE_COMPLETE:
                 return 1.0;
         }
-        // Total steps ~68
         return total.toFloat() / 68.0;
     }
 }

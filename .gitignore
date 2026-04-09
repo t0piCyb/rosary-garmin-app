@@ -1,0 +1,4 @@
+bin/
+developer_key.pem
+developer_key.der
+store/generate_icon.py

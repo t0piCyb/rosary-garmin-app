@@ -7,8 +7,8 @@ class RosariApp extends App.AppBase {
         AppBase.initialize();
     }
 
-    function getInitialView() as Array<Ui.Views or Ui.InputDelegates> {
+    function getInitialView() {
         var model = new RosariModel();
-        return [new RosariView(model), new RosariDelegate(model)] as Array<Ui.Views or Ui.InputDelegates>;
+        return [new RosariView(model), new RosariDelegate(model)];
     }
 }
